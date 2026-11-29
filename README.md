@@ -50,7 +50,7 @@ npm run coverage:coding-ai       # 100% of lines
 git checkout step-2-scenarios-find-the-bug
 npm run test:scenarios           # 1 failed: B1. Read test-results/DL-101-test-steps.md and bugs/BUG-1.md
 
-git checkout step-3-fixed
+git checkout step-3-bug-fixed
 npm run test:scenarios           # 9 passed
 npm run quality-gate -- --ticket DL-101 --files src/dailyLoss.ts
 
