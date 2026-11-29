@@ -1,0 +1,21 @@
+{
+  "name": "quality-standard-demo",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Synthetic demo for a QA Lead case study: tests written from approved scenarios catch what an AI's tests of its own code miss.",
+  "scripts": {
+    "test": "TZ=UTC vitest run",
+    "test:coding-ai": "TZ=UTC vitest run --config vitest.coding-ai.config.ts",
+    "coverage:coding-ai": "TZ=UTC vitest run --config vitest.coding-ai.config.ts --coverage --coverage.include=src/**",
+    "test:scenarios": "TZ=UTC vitest run --config vitest.scenarios.config.ts",
+    "quality-gate": "tsx scripts/quality-gate.ts"
+  },
+  "devDependencies": {
+    "@vitest/coverage-v8": "^3.2.0",
+    "tsx": "^4.19.0",
+    "typescript": "^5.6.0",
+    "vitest": "^3.2.0",
+    "yaml": "^2.6.0"
+  }
+}
