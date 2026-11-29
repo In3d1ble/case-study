@@ -33,7 +33,7 @@ agreed with the agent's code. Only tests written from the spec, approved by a pe
 ## Run it
 Needs Node 22. Then `npm install`.
 
-The history is tagged so the demo can walk through it step by step:
+Each demo step is a branch, so you can walk through it with `git checkout`:
 
 ```bash
 git checkout step-1-agent-tests
