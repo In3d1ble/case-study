@@ -1,5 +1,5 @@
 // Written by the coding agent for ticket DL-101 (see docs/spec/daily-loss-limit.md).
-// This file contains one realistic bug, planted on purpose for the demo. Can you spot it?
+// Fixed in DL-101 after scenario B1 failed (bugs/BUG-1.md): the trading day now follows Prague summer time.
 
 export interface ClosedTrade {
   /** When the trade was closed, as an ISO timestamp in UTC. */
@@ -30,13 +30,15 @@ export interface DailyLossResult {
 
 export const MAX_DAILY_LOSS_PCT = 0.05
 
-// Prague is UTC+1.
-const PRAGUE_OFFSET_MS = 60 * 60 * 1000
-
-/** The Prague trading day (YYYY-MM-DD) that a UTC timestamp belongs to. */
+/** The Prague trading day (YYYY-MM-DD) that a UTC timestamp belongs to. Follows summer time (spec §2). */
 export function tradingDay(isoTime: string): string {
-  const shifted = new Date(new Date(isoTime).getTime() + PRAGUE_OFFSET_MS)
-  return shifted.toISOString().slice(0, 10)
+  const pragueDate = new Intl.DateTimeFormat('en-CA', {
+    timeZone: 'Europe/Prague',
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit',
+  })
+  return pragueDate.format(new Date(isoTime))
 }
 
 export function maxDailyLoss(initialBalance: number): number {
