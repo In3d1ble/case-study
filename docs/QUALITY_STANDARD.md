@@ -56,7 +56,7 @@ Each rule says what taught it. New rules come from incidents, bugs and support c
 
 | Rule | Learned from |
 |---|---|
-| (none yet) | |
+| Any rule tied to a calendar day needs a summer-time scenario | DL-101, BUG-1: a trader failed at 00:45 on a July night |
 
 ## Changing this standard
 

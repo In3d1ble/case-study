@@ -3,7 +3,7 @@
 Written automatically every time the scenario tests run. Each scenario lists what the test did,
 then what it checked. Scenarios come from `scenarios/DL-101.md`.
 
-**8 passed, 1 failed.**
+**9 passed, 0 failed.**
 
 ## ✅ A1 · A loss just below the limit does not fail the account
 
@@ -68,16 +68,16 @@ then what it checked. Scenarios come from `scenarios/DL-101.md`.
     - ✅ The account is worth 95,000 USD
     - ✅ The account is failed
 
-## ❌ B1 · In summer, a loss just after midnight counts for the new day
+## ✅ B1 · In summer, a loss just after midnight counts for the new day
 
 1. The account starts with 100,000 USD, so the daily loss limit is 5,000 USD (5%)
 2. A trade closes on 14 July at 23:00 Prague time with a loss of 3,000 USD
 3. A trade closes on 15 July at 00:30 Prague time with a loss of 2,500 USD
 4. We check the account on 15 July at 00:45 Prague time
-    - ❌ The trading day is 15 July (2026-07-15). **Actually: 2026-07-14**
-    - ❌ 15 July started at 97,000 USD. **Actually: 100,000 USD**
-    - ❌ Today's loss is 2,500 USD. **Actually: 5,500 USD**
-    - ❌ The account is not failed. **Actually: the account is failed**
+    - ✅ The trading day is 15 July (2026-07-15)
+    - ✅ 15 July started at 97,000 USD
+    - ✅ Today's loss is 2,500 USD
+    - ✅ The account is not failed
 
 ## ✅ B2 · In winter, the same situation is handled correctly
 
