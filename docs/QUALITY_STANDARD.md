@@ -48,7 +48,8 @@ The guild reads all exceptions monthly. A rule that keeps getting skipped is a b
 Each rule names what taught it. New rules come from incidents, bug reviews and mutation survivors.
 | ID | Rule | Learned from |
 |---|---|---|
-| (none yet) | | |
+| R1 | Time-dependent tests must not depend on the machine's timezone. CI runs them with `TZ=UTC` | DL-101: a mutant survived on a laptop in Prague and died in UTC |
+| R2 | Any rule tied to a calendar day has a summer-time scenario | DL-101, BUG-1 |
 
 ## Changing this standard
 Anyone can propose a change as a merge request to this file. The QA guild discusses it, and it

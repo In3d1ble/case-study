@@ -65,6 +65,24 @@ describe('A · The limit (winter time)', () => {
     expect(r.breached).toBe(false)
   })
 
+  it('A6: re-checking an earlier moment ignores trades closed later', () => {
+    const r = checkDailyLoss(
+      account([
+        { closedAt: '2026-01-15T09:00:00Z', profit: -4_000 },
+        { closedAt: '2026-01-15T13:00:00Z', profit: -2_000 },
+      ]),
+      '2026-01-15T10:00:00Z',
+    )
+    expect(r.equity).toBe(96_000)
+    expect(r.loss).toBe(4_000)
+    expect(r.breached).toBe(false)
+  })
+
+  it('A7: a trade closed exactly at the checked moment counts', () => {
+    const r = checkDailyLoss(account([{ closedAt: '2026-01-15T10:00:00Z', profit: -5_000 }]), '2026-01-15T10:00:00Z')
+    expect(r.equity).toBe(95_000)
+    expect(r.breached).toBe(true)
+  })
 })
 
 describe('B · The trading day follows Prague time', () => {
