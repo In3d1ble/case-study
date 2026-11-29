@@ -1,0 +1,29 @@
+# Which quality standard this repo follows, and the risk tier of each path.
+# Read by scripts/quality-gate.ts in CI and by coding agents (see AGENTS.md).
+standard: "0.1"
+
+tiers:
+  - tier: 1
+    description: Money, identity, trading rules, access between traders
+    paths:
+      - src/dailyLoss.ts
+      - src/payouts/**
+      - src/identity/**
+    require_approved_scenarios: true
+    mutation_min: 80
+    mode: block
+
+  - tier: 2
+    description: Core product
+    paths:
+      - src/**
+    require_approved_scenarios: true
+    mode: warn
+
+  - tier: 3
+    description: Internal tools, copy, config
+    paths:
+      - scripts/**
+      - docs/**
+    require_approved_scenarios: false
+    mode: none

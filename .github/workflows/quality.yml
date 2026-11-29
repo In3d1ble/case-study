@@ -1,0 +1,36 @@
+# The shared quality pipeline. In The company this would be a GitLab CI component that every repo
+# includes in one line; GitHub Actions is used here only because the demo lives on GitHub.
+name: quality
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+jobs:
+  quality:
+    runs-on: ubuntu-latest
+    env:
+      TZ: UTC # rule R1: tests must not depend on the machine's timezone
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Tests written from approved scenarios
+        run: npm run test:scenarios
+      - name: Other tests
+        run: npm run test:agent
+      - name: Mutation testing (Tier 1 files)
+        run: npm run mutation:scenarios
+      - name: Quality gate (quality.yml)
+        run: npm run quality-gate
+      - name: Keep the mutation report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: mutation-report
+          path: reports/mutation/
