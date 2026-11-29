@@ -25,8 +25,8 @@ Account with initial balance 100,000:
 | Breached | **no** | **yes** |
 
 ## Evidence
-`npm run test:scenarios -- --grep "B1:"` → `Expected "2026-07-15", Received "2026-07-14"`.
-The same situation in winter (scenario B2) passes.
+`npm run test:scenarios` → scenario B1 fails. The plain-language steps are in
+`test-results/DL-101-test-steps.md` (section B1). The same situation in winter (scenario B2) passes.
 
 ## How sure
 Very sure. Reproduced on every run, and the winter case passing narrows it to summer time.

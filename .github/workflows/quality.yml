@@ -1,5 +1,5 @@
-# The shared quality pipeline. In The company this would be a GitLab CI component that every repo
-# includes in one line; GitHub Actions is used here only because the demo lives on GitHub.
+# The shared quality pipeline. At The company this would be a shared GitLab CI setup that every repository
+# includes in one line. GitHub Actions is used here only because the demo lives on GitHub.
 name: quality
 on:
   pull_request:
@@ -23,14 +23,12 @@ jobs:
       - name: Tests written from approved scenarios
         run: npm run test:scenarios
       - name: Other tests
-        run: npm run test:agent
-      - name: Mutation testing (Tier 1 files)
-        run: npm run mutation:scenarios
+        run: npm run test:coding-ai
       - name: Quality gate (quality.yml)
         run: npm run quality-gate
-      - name: Keep the mutation report
+      - name: Keep the plain-language test steps
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: mutation-report
-          path: reports/mutation/
+          name: test-steps
+          path: test-results/

@@ -1,6 +1,6 @@
-// Written by the SAME coding agent that wrote src/dailyLoss.ts, in the same session,
-// by reading the implementation. This is a representative example of what agents often
-// produce when asked to "add tests for this code": all green, 100% line coverage.
+// Written by the CODING AI that wrote src/dailyLoss.ts, in the same session, by reading its own code.
+// This is a typical example of what AI coding tools produce when asked to "add tests for this code":
+// reasonable tests, all passing, running through every line. They check that the code does what it does.
 import { describe, expect, it } from 'vitest'
 import {
   type Account,

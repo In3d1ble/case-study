@@ -1,57 +1,64 @@
-# Quality Standard · v0.1 (draft for guild review)
+# Quality standard · version 0.1 (draft for the QA guild)
 
-**Goal:** make the right way to test the easy way, for engineers and for coding agents.
-This page is the human version. The same rules reach agents through `AGENTS.md` and the skills in
-`.agents/skills/`, and reach CI through `quality.yml` and `scripts/quality-gate.ts`.
+**Goal:** make the right way to test the easiest way, for engineers and for AI coding tools.
+
+This page is the version for people. The same rules reach AI tools through `AGENTS.md` and the shared
+instructions in `.agents/skills/`, and reach the build pipeline through `quality.yml`.
 
 ## Five principles
-1. **A person owns what "correct" means.** Test scenarios come from intent (the ticket, the spec,
-   the trader's experience). AI may draft them, and a person approves them.
-2. **The author of the code is never the only author of its tests.** A different person or a
-   separate agent session writes the tests from the approved scenarios.
-3. **Expected values never come from the code under test.** They come from the spec, a reference
-   calculation or upstream data.
-4. **Strictness follows risk.** Money and trader data get a hard gate. A copy change does not.
-5. **Production is the final test.** Every incident ends with a question: which rule would have
-   caught this? The answer goes into "Rules we learned" below.
 
-## Definition of Tested
-| | Tier 1 · money, identity, trading rules, access between traders | Tier 2 · core product | Tier 3 · internal tools, copy, config |
+1. **A person decides what correct means.** AI can draft test scenarios from the ticket and the spec.
+   A person reads them, changes them and approves them.
+2. **The AI that wrote the code does not write its tests alone.** A separate AI session, or a person,
+   writes the tests from the approved scenarios.
+3. **Expected results never come from running the code and copying what it returns.** They come from
+   the ticket, the spec, or another trusted source, such as a calculation from the finance team.
+4. **The higher the risk, the stricter the rules.** See the tiers below.
+5. **Prevent first, then learn from production.** We aim to catch problems before release. When something
+   slips through, we add a rule or scenario so the same kind of bug does not come back.
+
+## Tiers
+
+| | Tier 1: money, trader accounts, trading rules | Tier 2: the rest of the product | Tier 3: internal tools, text, settings |
 |---|---|---|---|
-| Scenarios | Approved by a person **before** merge | AI-drafted, approved by a person | Not required |
-| Who writes the tests | Not the code's author (person or agent session) | Not the code's author | Author |
-| Expected values | Independent: spec, reference calculation or upstream data | From approved scenarios | Author's judgement |
-| Test strength | Mutation score ≥ 80% on changed files. Every survivor reviewed | Not measured | Not measured |
-| Access | Trader A can never see or change trader B's data: tested on every change | Where data is per-user | No |
-| Data | Synthetic data and provider sandboxes only | Synthetic | Synthetic |
-| Exploratory testing | Yes, by someone other than the author | On user-facing changes | No |
-| Sign-off | A person signs off with evidence attached (steps, results) | Scenario approval is the gate. Automated checks ship it | Automated checks |
-| In production | Behind a flag, with a named production check (alert, reconciliation) | Normal monitoring | Normal monitoring |
-| CI mode | **block** | warn | none |
+| Examples | Payouts, payments, identity checks, loss limit rules, who can see which account | Dashboards, sign-up flow, education content | Admin tools, marketing text |
+| Who approves the scenarios | A second person, not the one who built it | The person who owns the change | Not required |
+| Who writes the tests | A separate AI or person, from the approved scenarios | A separate AI or person, from the approved scenarios | The team decides |
+| Extra checks | Trader A can never see or change trader B's account. Results compared with an independent calculation where one exists | None | None |
+| Test data | Made-up traders and the payment providers' test environments. Never real customer data or real money | Made-up data | Made-up data |
+| Release | Waits for a person's OK, after they read the test steps and do exploratory testing | Goes out automatically once all tests pass. The owner still closes the ticket | Goes out once automated checks pass |
+| After release | Behind a switch that can turn it off at once, plus a daily comparison of our payment records with the provider's | Normal monitoring | Normal monitoring |
 
-Tiers are declared per path in `quality.yml`. The team owning the code chooses the tier, and the guild
-reviews the list once a quarter.
+**How code gets its tier.** Tiers belong to parts of the system, not to individual features. Folders are
+listed in `quality.yml`. New work in an existing Tier 1 area is Tier 1 automatically. For something new,
+the tier is set when the ticket is written, by asking: does this change touch money, trader accounts,
+trading rules, or who can see which account? If yes, or if unsure, it is Tier 1. The guild checks the list
+every quarter.
 
-## What this standard deliberately does not set
-- **No code coverage target.** Agents can reach 100% trivially. Coverage says which lines ran, not
-  whether anything was checked.
-- **No mandated test framework or tool.** The standard says *what* must be true, not *which tool*.
-- **No mutation target outside Tier 1.** It costs CI time, and we spend that where the money is.
-- **No counts as goals.** Not tests written, not bugs found per person. Counts get gamed.
-- **No QA approval of every deploy.** On Tier 2 the gate is the approved scenarios, not each release.
+## What this standard deliberately does not require
 
-## Exceptions
-Any rule can be skipped with a written reason in the merge request (`quality-exception: <reason>`).
-The guild reads all exceptions monthly. A rule that keeps getting skipped is a bad rule, and we change it.
+- **A code coverage target.** Coverage is the share of code lines the tests run through. AI reaches 100%
+  easily, and it says nothing about whether the results were checked.
+- **One mandatory test tool.** The standard says what must be proven. Teams choose how.
+- **Counts as targets**, such as the number of tests or bugs found per person.
+- **A ban on manual testing.** When something is best checked by a person, the steps are written down so
+  someone else can repeat them.
+
+## Skipping a rule
+
+Any rule can be skipped if the team writes down why in the merge request
+(`quality-exception: <reason>`). The guild reads these every month. A rule that keeps being skipped is
+probably wrong, and we change it.
 
 ## Rules we learned
-Each rule names what taught it. New rules come from incidents, bug reviews and mutation survivors.
-| ID | Rule | Learned from |
-|---|---|---|
-| R1 | Time-dependent tests must not depend on the machine's timezone. CI runs them with `TZ=UTC` | DL-101: a mutant survived on a laptop in Prague and died in UTC |
-| R2 | Any rule tied to a calendar day has a summer-time scenario | DL-101, BUG-1 |
+
+Each rule says what taught it. New rules come from incidents, bugs and support cases.
+
+| Rule | Learned from |
+|---|---|
+| Any rule tied to a calendar day needs a summer-time scenario | DL-101, BUG-1: a trader failed at 00:45 on a July night |
 
 ## Changing this standard
-Anyone can propose a change as a merge request to this file. The QA guild discusses it, and it
-merges when the guild agrees (rough consensus, QA Lead decides if there is none). Versions follow
-`MAJOR.MINOR`. Repos declare the version they follow in `quality.yml`.
+
+Anyone can propose a change as a merge request to this file. The QA guild discusses it. It is agreed when
+nobody has a strong objection. If the guild cannot agree, the QA Lead decides and explains why.

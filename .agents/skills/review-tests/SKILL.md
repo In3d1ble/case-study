@@ -1,6 +1,6 @@
 ---
 name: review-tests
-description: Independent review of a merge request's tests against its approved scenarios and mutation report. Use on every Tier 1 merge request, in a session that wrote neither the code nor the tests.
+description: Independent review of a merge request's tests against its approved scenarios. Use on every Tier 1 merge request, in a session that wrote neither the code nor the tests.
 ---
 
 # Review tests
@@ -16,13 +16,12 @@ Your output is a short review comment for the people on the merge request.
    are not checks of behaviour.
 4. **Boundaries and time.** For any limit, is there a test exactly at it? For any rule tied to a day,
    is there a summer-time case? Do tests depend on the machine's timezone?
-5. **Mutation survivors** (Tier 1, from `reports/mutation/*.json`). For each survivor, propose one of:
-   - a missing scenario (write it as a proposal for the person; do not add it yourself),
-   - dead code that could be removed,
-   - accept, with the reason.
-   A survivor is a question, not a target. Do not suggest tests that only exist to kill a mutant.
+5. **The test steps read correctly.** In `test-results/<KEY>-test-steps.md`, does each step and check say
+   what the test really does? A check described as "the account is not failed" must really check that.
+6. **Missing scenarios.** Is there behaviour in the spec that no scenario covers? Write it as a proposal
+   for the person. Do not add it yourself.
 
 ## Output
-A comment with: scenarios without tests, tests without scenarios, weak or dependent assertions
-(file and line), survivors with your proposal for each, and a one-line verdict:
+A comment with: scenarios without tests, tests without scenarios, weak or dependent checks
+(file and line), proposed new scenarios, and a one-line verdict:
 **ready for a person's sign-off**, or **needs changes**.

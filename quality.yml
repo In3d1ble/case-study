@@ -10,7 +10,8 @@ tiers:
       - src/payouts/**
       - src/identity/**
     require_approved_scenarios: true
-    mutation_min: 80
+    second_approver: true
+    release_waits_for_person: true
     mode: block
 
   - tier: 2

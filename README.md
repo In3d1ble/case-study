@@ -1,68 +1,78 @@
-# Who checks the checker?
+# Trust what we ship: a small demo
 
-A small, fully synthetic demo for a QA Lead case study about quality in an organisation where
-coding agents write most of the code. "The company" is a fictional prop trading firm.
+Who decides what's correct when AI writes the code? This repository shows, on a small made-up example,
+why tests written by the same AI that wrote the code are not enough, and what to do instead.
+It belongs to a QA Lead case study. "The company" is a fictional prop trading firm.
 
-**The point in one table:**
+## The example
 
-| | Tests the coding agent wrote for its own code | Tests written from approved scenarios |
+A typical prop trading rule (ticket DL-101, spec in `docs/spec/daily-loss-limit.md`): an account fails if it
+loses 5% of its starting balance in one trading day, and the trading day follows Prague time, in summer too.
+
+Two AIs are involved:
+
+- **The coding AI** writes the rule (`src/dailyLoss.ts`). Asked to add tests, it writes them by reading its
+  own code (`tests/coding-ai/`).
+- **The testing AI** is a separate session. It drafts test scenarios from the spec, a person approves them
+  (`scenarios/DL-101.md`), and it turns the approved scenarios into tests (`tests/scenarios/`).
+
+| | Tests the coding AI wrote from its own code | Tests written from approved scenarios |
 |---|---|---|
-| Line coverage | **100%** | 100% |
-| Mutation score | **81%** | 100% |
-| Found the bug that fails a trader in summer | **No** | **Yes** |
+| Lines of code the tests run through | 100% | 100% |
+| Found the summer-time bug | **No** | **Yes** |
 
-Coverage and mutation score both looked healthy. Neither could see the bug, because the agent's tests
-agreed with the agent's code. Only tests written from the spec, approved by a person, caught it.
+Both sets of tests run through every line. Only the tests written from the spec, approved by a person,
+notice that on a July night at 00:45 a trader is failed for losses that belong to two different days.
 
-## What is in here
-| Path | What it is |
-|---|---|
-| `docs/spec/daily-loss-limit.md` | The product spec for ticket DL-101: the daily loss limit |
-| `src/dailyLoss.ts` | The agent's implementation |
-| `tests/agent/` | Tests the same agent wrote by reading its own code |
-| `scenarios/DL-101.md` | Scenarios written from the spec and approved by a person (Gate 1) |
-| `tests/scenarios/` | Tests a separate agent wrote from those scenarios |
-| `bugs/BUG-1.md` | The bug report, written for someone who did not see the run |
-| `docs/QUALITY_STANDARD.md` | The quality standard: one page, by risk tier |
-| `quality.yml` | Risk tier per path, read by CI and by agents |
-| `AGENTS.md` | The standard, written for coding agents |
-| `.agents/skills/` | `write-scenarios`, `tests-from-scenarios`, `review-tests` |
-| `scripts/quality-gate.ts`, `.github/workflows/quality.yml` | The same rules, enforced in CI |
-| `docs/mutation-reports/` | Saved mutation reports from step 1 and step 4 (open in a browser). Your own runs write to `reports/mutation/` |
+## What was tested, in plain language
 
-## Run it
-Needs Node 22. Then `npm install`.
+Every run of the scenario tests writes [`test-results/DL-101-test-steps.md`](test-results/DL-101-test-steps.md):
+each scenario, what the test did, what it checked, and whether each check passed. Anyone can read it
+without reading code. For example:
 
-Each demo step is a branch, so you can walk through it with `git checkout`:
+> **❌ B1 · In summer, a loss just after midnight counts for the new day**
+> 1. The account starts with 100,000 USD, so the daily loss limit is 5,000 USD (5%)
+> 2. A trade closes on 14 July at 23:00 Prague time with a loss of 3,000 USD
+> 3. A trade closes on 15 July at 00:30 Prague time with a loss of 2,500 USD
+> 4. We check the account on 15 July at 00:45 Prague time
+>     - ❌ Today's loss is 2,500 USD. **Actually: 5,500 USD**
+>     - ❌ The account is not failed. **Actually: the account is failed**
+
+## The three steps
+
+Each step is a branch. You need Node.js 22 or newer. Run `npm install` once, then:
 
 ```bash
-git checkout step-1-agent-tests
-npm run test:agent          # 8 passed
-npm run coverage:agent      # 100% lines and branches
-npm run mutation:agent      # 81%. Survivors: the "exactly 5,000" boundary and the timezone offset
+git checkout step-1-coding-ai-tests
+npm run test:coding-ai           # 8 passed
+npm run coverage:coding-ai       # 100% of lines
 
-git checkout step-2-scenarios
-npm run test:scenarios      # B1 fails: a trader is failed at 00:45 on a July night. See bugs/BUG-1.md
-npm run quality-gate -- --ticket DL-101 --files src/dailyLoss.ts   # blocked: no passing mutation run
+git checkout step-2-scenarios-find-the-bug
+npm run test:scenarios           # 1 failed: B1. Read test-results/DL-101-test-steps.md and bugs/BUG-1.md
 
-git checkout step-3-fixed
-npm run test:scenarios      # all green
-npm run mutation:scenarios  # 92%. Above the bar, but 3 survivors to review
-
-git checkout step-4-mutation-review
-npm run mutation:scenarios  # 100% after adding A6 and A7, which the review asked for
-npm run quality-gate -- --ticket DL-101 --files src/dailyLoss.ts   # passes
+git checkout step-3-bug-fixed
+npm run test:scenarios           # 9 passed
+npm run quality-gate -- --ticket DL-101 --files src/dailyLoss.ts
 
 git checkout main
 ```
 
-Bonus: on a laptop set to Prague time, `npm run mutation:scenarios:local-time` leaves one mutant alive
-(removing the timezone altogether). The test only passed because the laptop is in Prague. In UTC,
-which CI uses, the mutant dies. That became rule R1 in the standard.
+## What else is in here
+
+| Path | What it is |
+|---|---|
+| `docs/QUALITY_STANDARD.md` | The quality standard: five principles and the rules for each risk tier |
+| `quality.yml` | Which parts of the code are Tier 1, 2 or 3. Read by the pipeline and by AI tools |
+| `AGENTS.md` | The testing rules for AI coding tools. Tools like Cursor and Claude Code read it automatically |
+| `.agents/skills/` | Shared instructions: draft scenarios, write tests from scenarios, review tests |
+| `scenarios/DL-101.md` | The scenarios, written from the spec and approved by a person |
+| `bugs/BUG-1.md` | The bug report, written for someone who did not see the test run |
+| `scripts/quality-gate.ts` | Checks a change against its tier, for example that every approved scenario has a test |
+| `.github/workflows/quality.yml` | The pipeline that runs all of this on every change |
 
 ## How this was made
-All code, specs and scenarios are synthetic and were written with Claude (Anthropic) for this case study.
-The agent-written tests are deliberately representative of what agents typically produce when asked to
-"add tests" to code they just wrote. They are reasonable tests, not a straw man. The skills are
-clean-room versions of a workflow I built and am trialling at my current job. No material from any
-employer is included.
+
+All code, specs and scenarios are made up, and were written with Claude (Anthropic) for this case study.
+The coding AI's tests are a fair example of what AI coding tools typically write: reasonable tests that
+check the code does what it does. The shared instructions are based on a workflow I built and am trialling
+in my current job, rewritten from scratch. No material from any employer is included.

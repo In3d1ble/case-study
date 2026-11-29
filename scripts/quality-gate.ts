@@ -1,5 +1,5 @@
-// The quality gate CI runs on every merge request. It reads quality.yml and checks the changed files
-// against the Definition of Tested for their tier. Plain output, so a person can read why it failed.
+// The quality gate the pipeline runs on every merge request. It reads quality.yml and checks the changed
+// files against the rules for their tier. Plain output, so a person can read why it failed.
 //
 // Usage:  npm run quality-gate -- --ticket DL-101 --files src/dailyLoss.ts
 // In CI the ticket comes from the branch name (e.g. feature/DL-101-...) and the files from git diff.
@@ -13,7 +13,7 @@ interface Tier {
   description: string
   paths: string[]
   require_approved_scenarios: boolean
-  mutation_min?: number
+  release_waits_for_person?: boolean
   mode: Mode
 }
 
@@ -44,17 +44,13 @@ function gitBranch(): string {
 /** The first matching tier wins, so tiers are listed from strictest to loosest. */
 const tierOf = (file: string) => config.tiers.find((t) => t.paths.some((p) => globToRegExp(p).test(file)))
 
-function mutationScore(file: string): number | 'stale' | undefined {
-  const report = 'reports/mutation/scenario-tests.json'
-  if (!existsSync(report)) return undefined
-  const files = JSON.parse(readFileSync(report, 'utf8')).files as Record<string, { source: string; mutants: { status: string }[] }>
-  const entry = Object.entries(files).find(([path]) => path.endsWith(file))?.[1]
-  if (!entry) return undefined
-  // A report made for another version of the file proves nothing about this one.
-  if (entry.source !== readFileSync(file, 'utf8')) return 'stale'
-  const counted = entry.mutants.filter((m) => ['Killed', 'Timeout', 'Survived', 'NoCoverage'].includes(m.status))
-  const detected = counted.filter((m) => ['Killed', 'Timeout'].includes(m.status))
-  return counted.length ? (100 * detected.length) / counted.length : undefined
+/** Scenario IDs (A1, B2, ...) from the headings of an approved scenarios file. */
+const scenarioIds = (text: string) => [...text.matchAll(/^#### ([A-Z]\d+) ·/gm)].map((m) => m[1])
+
+/** Scenarios marked as manual or skipped do not need an automated test. */
+const notAutomated = (text: string) => {
+  const section = text.split('## Not automatable now')[1]?.split('\n## ')[0] ?? ''
+  return new Set([...section.matchAll(/\b([A-Z]\d+)\b/g)].map((m) => m[1]))
 }
 
 const results: { file: string; tier: number; check: string; ok: boolean; mode: Mode }[] = []
@@ -69,14 +65,18 @@ for (const file of changedFiles) {
     results.push({ file, tier: tier.tier, check: `approved scenarios (${path ?? 'no ticket key'})`, ok: approved, mode: tier.mode })
   }
 
-  if (tier.mutation_min !== undefined) {
-    const score = mutationScore(file)
-    const label =
-      score === undefined ? 'missing (no mutation run)' : score === 'stale' ? 'stale (report is for another version of the file)' : `${score.toFixed(0)}%`
-    const ok = typeof score === 'number' && score >= tier.mutation_min
-    results.push({ file, tier: tier.tier, check: `mutation score ${label}, needs ${tier.mutation_min}%`, ok, mode: tier.mode })
+  if (tier.require_approved_scenarios && ticket && existsSync(`scenarios/${ticket}.md`)) {
+    const testFile = `tests/scenarios/${ticket}.test.ts`
+    const tests = existsSync(testFile) ? readFileSync(testFile, 'utf8') : ''
+    const scenarios = readFileSync(`scenarios/${ticket}.md`, 'utf8')
+    const skipped = notAutomated(scenarios)
+    const missing = scenarioIds(scenarios).filter((id) => !skipped.has(id) && !tests.includes(`'${id}:`) && !tests.includes(`"${id}:`))
+    const check = missing.length ? `every scenario has a test (missing: ${missing.join(', ')})` : 'every scenario has a test'
+    results.push({ file, tier: tier.tier, check, ok: missing.length === 0, mode: tier.mode })
   }
 }
+
+const waits = results.some((r) => config.tiers.find((t) => t.tier === r.tier)?.release_waits_for_person)
 
 console.log(`\nQuality gate · standard v${config.standard} · ticket ${ticket ?? '(none)'}\n`)
 if (results.length === 0) console.log('  No Tier 1 or Tier 2 files changed. Nothing to check.')
@@ -84,6 +84,7 @@ for (const r of results) {
   const icon = r.ok ? 'PASS' : r.mode === 'block' ? 'FAIL' : 'WARN'
   console.log(`  ${icon}  Tier ${r.tier}  ${r.file}  ·  ${r.check}`)
 }
+if (waits) console.log('\n  Tier 1 change: the release waits for a person to read the test steps and sign off.')
 const blocking = results.filter((r) => !r.ok && r.mode === 'block')
 console.log(
   blocking.length

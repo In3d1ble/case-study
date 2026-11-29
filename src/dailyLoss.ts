@@ -1,4 +1,4 @@
-// Written by the coding agent for ticket DL-101 (see docs/spec/daily-loss-limit.md).
+// Written by the CODING AI for ticket DL-101 (see docs/spec/daily-loss-limit.md).
 // Fixed in DL-101 after scenario B1 failed (bugs/BUG-1.md): the trading day now follows Prague summer time.
 
 export interface ClosedTrade {
