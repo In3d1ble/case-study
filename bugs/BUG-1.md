@@ -31,6 +31,11 @@ Account with initial balance 100,000:
 ## How sure
 Very sure. Reproduced on every run, and the winter case passing narrows it to summer time.
 
+## Proposed rule for the standard
+Any rule tied to a calendar day needs a summer-time scenario. The same bug could hide in every other daily
+rule (daily profit targets, daily trading limits), and a winter-only test would never show it.
+*Proposed by the testing AI. A person decides whether it goes into the standard.*
+
 ## Notes for the developer (guesses)
 *Guess:* the trading day is computed with a fixed UTC+1 offset (`PRAGUE_OFFSET_MS`), which is wrong
 during summer time (UTC+2). A timezone-aware conversion to Europe/Prague should fix it.
