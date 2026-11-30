@@ -42,7 +42,13 @@ what happens, what should happen (with its source), steps to reproduce, the evid
 and why. Guesses about the cause go only under *Notes for the developer*, labelled as guesses.
 Leave the test failing with a comment pointing to the bug. It turns green when the product is fixed.
 
+End each bug report with a **Proposed rule for the standard**: one short rule that would have caught this
+kind of bug earlier, for example "any rule tied to a calendar day needs a summer-time scenario". If no rule
+would help, say so. **Never edit `docs/QUALITY_STANDARD.md` yourself.** A person decides whether the rule
+goes into "Rules we learned", after the guild agrees.
+
 ## 4. Gate 2 hand-off
-Tell the person: passed, failed (bugs), manual and skipped counts. List each bug with a link, and point to
+Tell the person: passed, failed (bugs), manual and skipped counts. List each bug with a link and its
+proposed rule, and point to
 `test-results/<KEY>-test-steps.md`. The person reads the steps against the approved scenarios, does
 exploratory testing, and signs off. You never do.
