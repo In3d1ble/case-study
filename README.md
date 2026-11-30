@@ -66,6 +66,21 @@ npm run quality-gate -- --ticket DL-101 --files src/dailyLoss.ts
 git checkout main
 ```
 
+## Try the workflow yourself
+
+1. Get the code: `git clone https://github.com/In3d1ble/case-study.git`, then `cd case-study`, `npm install`,
+   `git checkout step-1-coding-ai-tests`
+2. Open the folder in your AI coding tool (Cursor, Claude Code or Copilot).
+3. Ask: *"Follow `.agents/skills/write-scenarios/SKILL.md` for ticket DL-101. The ticket is `docs/spec/daily-loss-limit.md`."*
+4. Read the drafted scenarios in `scenarios/DL-101.md`. If you agree with them, change the Status line to
+   `Approved by <your name>, <date>`. Only a person does this.
+5. In a **new chat**, ask: *"Follow `.agents/skills/tests-from-scenarios/SKILL.md` for DL-101."*
+6. Read the results in `test-results/DL-101-test-steps.md` and any bug reports in `bugs/`.
+
+Each run can draft different scenarios, so the numbers will vary. What should stay the same is that a person
+approves what correct means, and the tests are written from that. The new chat in step 5 matters: the tests
+come from a separate session, not from the one that read the code first.
+
 ## What else is in here
 
 | Path | What it is |
