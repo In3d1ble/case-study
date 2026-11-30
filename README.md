@@ -38,22 +38,31 @@ without reading code. For example:
 >     - ❌ Today's loss is 2,500 USD. **Actually: 5,500 USD**
 >     - ❌ The account is not failed. **Actually: the account is failed**
 
-## The three steps
+## The problem, then my approach
 
-Each step is a branch. You need Node.js 22 or newer. Run `npm install` once, then:
+You need Node.js 22 or newer. Run `npm install` once. Each part is a branch:
+
+**The problem** (the situation the backend engineer described, not my proposal):
 
 ```bash
 git checkout step-1-coding-ai-tests
-npm run test:coding-ai           # 8 passed
+npm run test:coding-ai           # all pass
 npm run coverage:coding-ai       # 100% of lines
+```
 
+**My approach, step 1:** tests written from approved scenarios find the bug.
+
+```bash
 git checkout step-2-scenarios-find-the-bug
-npm run test:scenarios           # 1 failed: B1. Read test-results/DL-101-test-steps.md and bugs/BUG-1.md
+npm run test:scenarios           # B1 fails. Read test-results/DL-101-test-steps.md and bugs/BUG-1.md
+```
 
+**My approach, step 2:** the bug is fixed and every scenario passes.
+
+```bash
 git checkout step-3-bug-fixed
-npm run test:scenarios           # 9 passed
+npm run test:scenarios           # all pass
 npm run quality-gate -- --ticket DL-101 --files src/dailyLoss.ts
-
 git checkout main
 ```
 
